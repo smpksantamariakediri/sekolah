@@ -202,14 +202,22 @@
 
   /* ---------------- header/footer publik ---------------- */
   const NAV = [
-    ['index.html', 'Beranda', 'home'],
-    ['profil.html', 'Profil', 'profil'],
-    ['guru.html', 'Guru & Staf', 'guru'],
-    ['fasilitas.html', 'Fasilitas', 'fasilitas'],
-    ['ekstrakurikuler.html', 'Ekstrakurikuler', 'ekstrakurikuler'],
-    ['berita.html', 'Berita', 'berita'],
-    ['ppdb.html', 'PPDB', 'ppdb'],
-    ['kontak.html', 'Informasi', 'informasi']
+    { href: 'index.html', label: 'Beranda', page: 'home' },
+    { href: 'profil.html', label: 'Profil', page: 'profil' },
+    { label: 'Akademik', page: 'akademik', children: [
+      { href: 'guru.html', label: 'Guru & Staf', page: 'guru', icon: 'users' },
+      { href: 'fasilitas.html', label: 'Fasilitas', page: 'fasilitas', icon: 'building' },
+      { href: 'ekstrakurikuler.html', label: 'Ekstrakurikuler', page: 'ekstrakurikuler', icon: 'compass' }
+    ] },
+    { href: 'berita.html', label: 'Berita', page: 'berita' },
+    { href: 'ppdb.html', label: 'PPDB', page: 'ppdb' },
+    { label: 'Informasi', page: 'informasi', children: [
+      { href: 'perpustakaan.html', label: 'Perpustakaan', page: 'perpustakaan', icon: 'book' },
+      { href: 'unduhan.html', label: 'Pusat Unduhan', page: 'unduhan', icon: 'download' },
+      { href: 'alumni.html', label: 'Alumni', page: 'alumni', icon: 'graduation' },
+      { href: 'pengaduan.html', label: 'Pengaduan & Lacak Tiket', page: 'pengaduan', icon: 'info' },
+      { href: 'kontak.html', label: 'Kontak', page: 'kontak', icon: 'pin' }
+    ] }
   ];
 
   function mountHeader() {
@@ -217,21 +225,21 @@
     if (!host) return;
     const page = document.body.dataset.page || '';
     const s = window.__siteSettings || {};
-    const wa = (s.wa || window.CONFIG.WHATSAPP).replace(/\D/g, '');
+    const wa = String(s.wa || window.CONFIG.WHATSAPP).replace(/\D/g, '');
     host.innerHTML = '<div class="topbar"><div class="container topbar-in">' +
-      '<div class="topbar-left"><span>' + icon('pin', 15) + ' ' + esc(s.alamat || 'Jl. Brawijaya No. 63, Kediri') + '</span><a href="https://wa.me/' + wa + '" target="_blank" rel="noopener">' + icon('wha', 15) + ' ' + esc(s.kontak || '0878-0594-8650') + '</a></div>' +
-      '<div class="topbar-right"><span class="topbar-note">' + icon('shield', 14) + ' Sekolah Penggerak · Adiwiyata</span><a href="pengaduan.html">Pengaduan</a><a href="portal.html">Portal PPDB</a></div>' +
+      '<div class="topbar-left"><span class="topbar-item">' + icon('pin', 15) + ' ' + esc(s.alamat || 'Jl. Brawijaya No. 63, Kediri') + '</span><a class="topbar-item" href="https://wa.me/' + wa + '" target="_blank" rel="noopener">' + icon('wha', 15) + ' ' + esc(s.kontak || (s.ppdb && s.ppdb.kontak) || '0878-0594-8650') + '</a></div>' +
+      '<div class="topbar-right"><span class="topbar-note">' + icon('shield', 14) + ' Sekolah Penggerak · Adiwiyata</span><span class="topbar-divider"></span><a href="pengaduan.html">Pengaduan</a><a href="portal.html">Portal PPDB</a></div>' +
       '</div></div>' +
       '<div class="navbar"><div class="container navbar-in">' +
       '<a class="brand" href="index.html" aria-label="Beranda">' + logo('brand-logo') + '<span class="brand-txt"><strong>SMP Katolik<br>Santa Maria</strong><small>' + esc(s.slogan || 'Cerdas, Terampil dan Berkarakter') + '</small></span></a>' +
-      '<nav class="nav" id="main-nav">' + NAV.map(n => {
-        if (n[2] === 'informasi') {
-          const active = ['informasi', 'perpustakaan', 'unduhan', 'alumni', 'pengaduan'].includes(page) ? 'active' : '';
-          return '<div class="nav-drop ' + active + '"><button class="nav-link" data-drop>' + n[1] + ' ' + icon('down', 14) + '</button><div class="drop-menu">' +
-            '<a href="perpustakaan.html">' + icon('book', 16) + ' Perpustakaan</a><a href="unduhan.html">' + icon('download', 16) + ' Pusat Unduhan</a><a href="alumni.html">' + icon('graduation', 16) + ' Alumni</a><a href="pengaduan.html">' + icon('info', 16) + ' Pengaduan & Lacak Tiket</a><a href="kontak.html">' + icon('pin', 16) + ' Kontak</a></div></div>';
+      '<nav class="nav" id="main-nav" aria-label="Navigasi utama">' + NAV.map(n => {
+        if (n.children) {
+          const active = n.children.some(c => c.page === page) ? 'active' : '';
+          return '<div class="nav-drop ' + active + '"><button class="nav-link" data-drop>' + n.label + ' ' + icon('down', 14) + '</button><div class="drop-menu">' +
+            n.children.map(c => '<a href="' + c.href + '">' + icon(c.icon, 16) + ' ' + c.label + '</a>').join('') + '</div></div>';
         }
-        return '<a class="nav-link ' + (page === n[2] ? 'active' : '') + '" href="' + n[0] + '">' + n[1] + '</a>';
-      }).join('') + '</nav>' +
+        return '<a class="nav-link ' + (page === n.page ? 'active' : '') + '" href="' + n.href + '">' + n.label + '</a>';
+      }).join('') + '<a class="nav-mobile-cta" href="daftar.html">Daftar PPDB ' + icon('arrow', 16) + '</a></nav>' +
       '<div class="nav-actions"><button class="icon-btn theme-toggle" aria-label="Ganti tema">' + icon('sun') + '</button><a class="btn btn-primary btn-sm nav-cta" href="daftar.html">Daftar PPDB ' + icon('arrow', 16) + '</a><button class="icon-btn burger" aria-label="Menu" aria-expanded="false">' + icon('menu') + '</button></div>' +
       '</div></div>';
     const burger = $('.burger', host);
