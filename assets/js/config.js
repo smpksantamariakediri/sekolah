@@ -6,7 +6,7 @@
 window.CONFIG = {
   SCHOOL: 'SMP Katolik Santa Maria Kediri',
   SHORT: 'SMPK Santa Maria',
-  API_URL: '', // contoh: 'https://script.google.com/macros/s/AKfycb.../exec'
+  API_URL: 'https://script.google.com/macros/s/AKfycby1paMOm8dzpytoDB9KYxQmVrYydkvZ3xh6tgs9HjgfkSRpj0s65zViyHzhR8tEBkZvjQ/exec', // contoh: 'https://script.google.com/macros/s/AKfycb.../exec'
   DRIVE_UPLOAD: true,
   DEMO_SEED_VERSION: 4,
   VERSION: '1.0.0',
